@@ -24,6 +24,7 @@ export const useUserAccessStore = defineStore('user-access', () => {
   const roleName = computed(() => role.value?.name || '')
 
   async function login(email, password) {
+
     const response = await api.getUsers({ email })
     const account = response.data.find(
       (item) =>

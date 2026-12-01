@@ -18,10 +18,13 @@ import { useUserAccessStore } from '@/user-access/application/user-access.store.
 
 const PageNotFoundView = () => import('@/shared/presentation/views/PageNotFoundView.vue')
 
+const skipAuthInDev = import.meta.env.DEV && import.meta.env.VITE_SKIP_AUTH === 'true'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
   routes: [
+
     {
       path: '/auth',
       component: AuthShell,
@@ -56,6 +59,11 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
+
+  if (skipAuthInDev) {
+    return true
+  }
+
   const auth = useUserAccessStore(pinia)
 
   if (to.meta.public) {

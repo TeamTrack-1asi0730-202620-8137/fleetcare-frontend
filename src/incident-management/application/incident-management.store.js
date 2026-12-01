@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { IncidentManagementApi } from '../infrastructure/incident-management-api.js'
 import { IncidentAssembler } from '../infrastructure/incident.assembler.js'
-import {IncidentEvidenceAssembler} from '../infrastructure/incident-evidence.assembler.js'
+import { IncidentEvidenceAssembler } from '../infrastructure/incident-evidence.assembler.js'
 
 const api = new IncidentManagementApi()
 export const useIncidentManagementStore = defineStore('incident-management', () => {
@@ -64,11 +64,21 @@ export const useIncidentManagementStore = defineStore('incident-management', () 
     evidences.value = IncidentEvidenceAssembler.toEntities(await api.getEvidences({ incidentId }))
   }
   async function addEvidence(r) {
-    const e = IncidentEvidenceAssembler.toEntity((
-      (await api.createEvidence({...r, createdAt: new Date().toISOString()})).data
-    ))
+    const e = IncidentEvidenceAssembler.toEntity(
+      (await api.createEvidence({ ...r, createdAt: new Date().toISOString() })).data
+    )
     evidences.value.push(e)
     return e
   }
-  return { incidents, loading, evidences, fetchIncidents, getIncident, saveIncident, resolveIncident, fetchEvidences, addEvidence }
+  return {
+    incidents,
+    loading,
+    evidences,
+    fetchIncidents,
+    getIncident,
+    saveIncident,
+    resolveIncident,
+    fetchEvidences,
+    addEvidence
+  }
 })

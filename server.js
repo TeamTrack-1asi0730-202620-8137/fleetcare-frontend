@@ -1,28 +1,27 @@
- import jsonServer from 'json-server';
- import path from 'path';
- import { fileURLToPath } from 'url';
- import fs from 'fs';
+import jsonServer from 'json-server'
+import path from 'path'
+import { fileURLToPath } from 'url'
+import fs from 'fs'
 
- const __filename = fileURLToPath(import.meta.url);
- const __dirname = path.dirname(__filename);
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
- const server = jsonServer.create();
- const router = jsonServer.router(path.join(__dirname, 'server/db.json'));
- const middlewares = jsonServer.defaults();
+const server = jsonServer.create()
+const router = jsonServer.router(path.join(__dirname, 'server/db.json'))
+const middlewares = jsonServer.defaults()
 
 // Leer el archivo de rutas dinámicamente usando el sistema de módulos
 
- const routes = JSON.parse(fs.readFileSync(path.join(__dirname, 'server/routes.json'), 'utf-8'));
+const routes = JSON.parse(fs.readFileSync(path.join(__dirname, 'server/routes.json'), 'utf-8'))
 
- server.use(middlewares);
- server.use(jsonServer.rewriter(routes));
- server.use(router);
+server.use(middlewares)
+server.use(jsonServer.rewriter(routes))
+server.use(router)
 
- const port = process.env.PORT || 3000;
- server.listen(port, () => {
-  console.log('JSON Server está corriendo en el puerto ' + port);
- });
-
+const port = process.env.PORT || 3000
+server.listen(port, () => {
+  console.log('JSON Server está corriendo en el puerto ' + port)
+})
 
 // Update 19.10.2026 - inicio
 
@@ -60,7 +59,7 @@
 //   try {
 //     const dbData = JSON.parse(fs.readFileSync(dbPath, 'utf-8'));
 //     const vehiclesArray = dbData.vehicles || [];
-    
+
 //     res.json({
 //       value: vehiclesArray
 //     });
@@ -75,6 +74,5 @@
 // server.listen(port, () => {
 //   console.log('Servidor corriendo en el puerto ' + port);
 // });
-
 
 // Update 19.10.2026 - fin
