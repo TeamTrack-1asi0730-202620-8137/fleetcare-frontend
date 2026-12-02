@@ -3,52 +3,43 @@ import { BaseEndpoint } from '@/shared/infrastructure/base-endpoint.js'
 
 export class UserAccessApi extends BaseApi {
   #users
-  #roles
   #fleets
-  #tokens
 
   constructor() {
     super()
-    this.#users = new BaseEndpoint(this, '/userAccounts')
-    this.#roles = new BaseEndpoint(this, '/roles')
+    this.#users = new BaseEndpoint(this, '/users')
     this.#fleets = new BaseEndpoint(this, '/fleets')
-    this.#tokens = new BaseEndpoint(this, '/passwordResetTokens')
   }
 
-  getUsers(params = {}) {
-    return this.#users.getAll(params)
+  signIn(resource) {
+    return this.http.post('/authentication/sign-in', resource)
   }
+
+  signUp(resource) {
+    return this.http.post('/authentication/sign-up', resource)
+  }
+
+  getCurrentUser() {
+    return this.http.get('/authentication/me')
+  }
+
+  requestPasswordReset(resource) {
+    return this.http.post('/authentication/password-reset/request', resource)
+  }
+
+  confirmPasswordReset(resource) {
+    return this.http.post('/authentication/password-reset/confirm', resource)
+  }
+
+  getUsers() {
+    return this.#users.getAll()
+  }
+
   getUser(id) {
     return this.#users.getById(id)
   }
-  createUser(resource) {
-    return this.#users.create(resource)
-  }
-  updateUser(resource) {
-    return this.#users.update(resource.id, resource)
-  }
-  patchUser(id, resource) {
-    return this.#users.patch(id, resource)
-  }
-  getRoles(params = {}) {
-    return this.#roles.getAll(params)
-  }
-  getRole(id) {
-    return this.#roles.getById(id)
-  }
-  getFleets(params = {}) {
-    return this.#fleets.getAll(params)
-  }
+
   createFleet(resource) {
     return this.#fleets.create(resource)
-  }
-  getResetTokens(params = {}) {
-    return this.#tokens.getAll(params)
-  }
-  createResetToken(resource) {
-    return this.#tokens.create(resource)
-  }
-  patchResetToken(id, resource) {
-    return this.#tokens.patch(id, resource)
   }
 }

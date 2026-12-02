@@ -8,8 +8,23 @@ export class BaseApi {
   constructor() {
     this.#http = axios.create({
       baseURL,
-      headers: { 'Content-Type': 'application/json' }
+      headers: {
+        'Content-Type': 'application/json'
+      }
     })
+
+    this.#http.interceptors.request.use(
+      (config) => {
+        const token = localStorage.getItem('fleetcare.token')
+
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`
+        }
+
+        return config
+      },
+      (error) => Promise.reject(error)
+    )
   }
 
   get http() {

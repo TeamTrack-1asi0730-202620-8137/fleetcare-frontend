@@ -70,7 +70,7 @@
           />
         </div>
       </form>
-      <RouterLink to="/login">{{ t('auth.login') }}</RouterLink>
+      <RouterLink to="/auth/login">{{ t('auth.login') }}</RouterLink>
     </section>
   </main>
 </template>
@@ -97,7 +97,7 @@ async function submit() {
   message.value = ''
   try {
     await auth.registerFleetManager({ ...form })
-    await router.push('/login')
+    await router.push('/auth/login')
   } catch (error) {
     //severity.value = 'error'
     //message.value = error.message

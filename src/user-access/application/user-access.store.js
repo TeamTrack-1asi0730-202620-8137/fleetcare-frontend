@@ -4,6 +4,8 @@ import { UserAccessApi } from '../infrastructure/user-access-api.js'
 import { UserAccountAssembler } from '../infrastructure/user-account.assembler.js'
 
 const api = new UserAccessApi()
+const TOKEN_KEY = 'fleetcare.token'
+const USER_KEY = 'fleetcare.user'
 
 function readJson(key) {
   try {
@@ -13,133 +15,202 @@ function readJson(key) {
   }
 }
 
-export const useUserAccessStore = defineStore('user-access', () => {
-  const user = ref(readJson('fleetcare.user'))
-  const role = ref(readJson('fleetcare.role'))
-  const users = ref([])
-  const roles = ref([])
-  const loading = ref(false)
+function extractApiMessage(error, fallback) {
+  return error?.response?.data?.message || error?.message || fallback
+}
 
-  const isAuthenticated = computed(() => Boolean(user.value))
-  const roleName = computed(() => role.value?.name || '')
+export const useUserAccessStore = defineStore('user-access', () => {
+  const token = ref(localStorage.getItem(TOKEN_KEY) || '')
+  const user = ref(readJson(USER_KEY))
+  const users = ref([])
+  const loading = ref(false)
+  const sessionInitialized = ref(false)
+
+  const roleName = computed(() => user.value?.role || '')
+  const role = computed(() =>
+    roleName.value
+      ? {
+          name: roleName.value,
+          description: roleName.value === 'fleet_manager' ? 'Fleet Manager' : 'Driver'
+        }
+      : null
+  )
+  const roles = computed(() => [
+    { id: 1, name: 'fleet_manager', description: 'Fleet Manager' },
+    { id: 2, name: 'driver', description: 'Driver' }
+  ])
+  const isAuthenticated = computed(() => Boolean(token.value && user.value))
+
+  function persistUser(value) {
+    user.value = value
+    if (value) localStorage.setItem(USER_KEY, JSON.stringify(value))
+    else localStorage.removeItem(USER_KEY)
+  }
+
+  function setToken(value) {
+    token.value = value || ''
+    if (value) localStorage.setItem(TOKEN_KEY, value)
+    else localStorage.removeItem(TOKEN_KEY)
+  }
+
+  async function fetchCurrentUser() {
+    if (!token.value) return null
+
+    const response = await api.getCurrentUser()
+    const currentUser = UserAccountAssembler.toEntity(response.data)
+    persistUser(currentUser)
+    return currentUser
+  }
+
+  async function restoreSession() {
+    if (sessionInitialized.value) return user.value
+    sessionInitialized.value = true
+
+    if (!token.value) {
+      persistUser(null)
+      return null
+    }
+
+    try {
+      return await fetchCurrentUser()
+    } catch {
+      logout()
+      return null
+    }
+  }
 
   async function login(email, password) {
+    const response = await api.signIn({
+      username: email.trim().toLowerCase(),
+      password
+    })
 
-    const response = await api.getUsers({ email })
-    const account = response.data.find(
-      (item) =>
-        item.email.toLowerCase() === email.toLowerCase() &&
-        item.passwordHash === password &&
-        item.isActive
-    )
-    if (!account) throw new Error('INVALID_CREDENTIALS')
+    setToken(response.data.token)
 
-    const roleResponse = await api.getRole(account.roleId)
-    user.value = UserAccountAssembler.toEntity(account)
-    role.value = roleResponse.data
-    localStorage.setItem('fleetcare.user', JSON.stringify(user.value))
-    localStorage.setItem('fleetcare.role', JSON.stringify(role.value))
-    return user.value
+    try {
+      return await fetchCurrentUser()
+    } catch (error) {
+      logout()
+      throw error
+    }
   }
 
   function logout() {
-    user.value = null
-    role.value = null
-    localStorage.removeItem('fleetcare.user')
-    localStorage.removeItem('fleetcare.role')
+    setToken('')
+    persistUser(null)
+    users.value = []
+  }
+
+  async function registerFleetManager(data) {
+    const now = new Date().toISOString()
+
+    let fleet
+    try {
+      fleet = (
+        await api.createFleet({
+          name: data.fleetName.trim(),
+          createdAt: now,
+          updatedAt: now
+        })
+      ).data
+    } catch (error) {
+      throw new Error(extractApiMessage(error, 'No se pudo crear la flota.'))
+    }
+
+    try {
+      return (
+        await api.signUp({
+          username: data.email.trim().toLowerCase(),
+          password: data.password,
+          firstName: data.firstName.trim(),
+          lastName: data.lastName.trim(),
+          fleetId: fleet.id,
+          role: 'fleet_manager'
+        })
+      ).data
+    } catch (error) {
+      if (error.response?.status === 409) throw new Error('EMAIL_ALREADY_EXISTS')
+      throw new Error(extractApiMessage(error, 'No se pudo crear la cuenta.'))
+    }
   }
 
   async function fetchUsers() {
     loading.value = true
     try {
-      users.value = UserAccountAssembler.toEntities(
-        await api.getUsers(user.value?.fleetId ? { fleetId: user.value.fleetId } : {})
-      )
-      roles.value = (await api.getRoles()).data
+      const allUsers = UserAccountAssembler.toEntities(await api.getUsers())
+      users.value = user.value?.fleetId
+        ? allUsers.filter((account) => account.fleetId === user.value.fleetId)
+        : allUsers
+      return users.value
     } finally {
       loading.value = false
     }
   }
 
-  async function addDriver(data) {
-    const now = new Date().toISOString()
-    const resource = {
-      fleetId: user.value.fleetId,
-      roleId: 2,
-      firstName: data.firstName,
-      lastName: data.lastName,
-      email: data.email,
-      passwordHash: data.passwordHash || 'FleetCare123!',
-      isActive: true,
-      createdAt: now,
-      updatedAt: now
+  async function addUser(data) {
+    if (!user.value?.fleetId) throw new Error('FLEET_REQUIRED')
+
+    try {
+      const response = await api.signUp({
+        username: data.email.trim().toLowerCase(),
+        password: data.password,
+        firstName: data.firstName.trim(),
+        lastName: data.lastName.trim(),
+        fleetId: user.value.fleetId,
+        role: data.role || 'driver'
+      })
+
+      const entity = UserAccountAssembler.toEntity(response.data)
+      users.value.push(entity)
+      return entity
+    } catch (error) {
+      if (error.response?.status === 409) throw new Error('EMAIL_ALREADY_EXISTS')
+      throw new Error(extractApiMessage(error, 'No se pudo crear el usuario.'))
     }
-    const entity = UserAccountAssembler.toEntity((await api.createUser(resource)).data)
-    users.value.push(entity)
-    return entity
   }
 
-  async function registerFleetManager(data) {
-    const existing = (await api.getUsers({ email: data.email })).data
-    if (existing.length) throw new Error('EMAIL_ALREADY_EXISTS')
-    const now = new Date().toISOString()
-    const fleet = (await api.createFleet({ name: data.fleetName, createdAt: now, updatedAt: now }))
-      .data
-    return (
-      await api.createUser({
-        fleetId: fleet.id,
-        roleId: 1,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        email: data.email,
-        passwordHash: data.password,
-        isActive: true,
-        createdAt: now,
-        updatedAt: now
-      })
-    ).data
+  // Compatibility alias for old callers. Operational Drivers now live in Administration.
+  async function addDriver(data) {
+    return addUser({ ...data, role: 'driver' })
   }
 
   async function requestPasswordReset(email) {
-    const accounts = (await api.getUsers({ email })).data
-    const account = accounts.find((item) => item.email.toLowerCase() === email.toLowerCase())
-    if (!account) throw new Error('USER_NOT_FOUND')
-    const now = new Date()
-    const token = `fleetcare-${Date.now()}`
-    await api.createResetToken({
-      userId: account.id,
-      token,
-      expiresAt: new Date(now.getTime() + 60 * 60 * 1000).toISOString(),
-      usedAt: null,
-      createdAt: now.toISOString()
+    const response = await api.requestPasswordReset({
+      username: email.trim().toLowerCase()
     })
-    return token
+
+    return response.data?.resetToken || null
   }
 
-  async function resetPassword(token, password) {
-    const tokens = (await api.getResetTokens({ token })).data
-    const resetToken = tokens.find(
-      (item) => !item.usedAt && new Date(item.expiresAt).getTime() > Date.now()
-    )
-    if (!resetToken) throw new Error('INVALID_RESET_TOKEN')
-    const account = (await api.getUser(resetToken.userId)).data
-    await api.patchUser(account.id, { passwordHash: password, updatedAt: new Date().toISOString() })
-    await api.patchResetToken(resetToken.id, { usedAt: new Date().toISOString() })
+  async function resetPassword(resetToken, password) {
+    try {
+      await api.confirmPasswordReset({
+        token: resetToken,
+        newPassword: password
+      })
+    } catch (error) {
+      throw new Error(extractApiMessage(error, 'INVALID_RESET_TOKEN'))
+    }
   }
 
   return {
+    token,
     user,
-    role,
     users,
-    roles,
     loading,
-    isAuthenticated,
+    sessionInitialized,
+    role,
+    roles,
     roleName,
+    isAuthenticated,
     login,
     logout,
-    fetchUsers,
-    addDriver,
+    restoreSession,
+    fetchCurrentUser,
     registerFleetManager,
+    fetchUsers,
+    addUser,
+    addDriver,
     requestPasswordReset,
     resetPassword
   }

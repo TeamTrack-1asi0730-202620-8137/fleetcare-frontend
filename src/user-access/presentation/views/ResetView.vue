@@ -2,12 +2,15 @@
   <main class="auth-page">
     <section class="auth-card">
       <h1>{{ t('auth.reset') }}</h1>
+
       <Message
         v-if="message"
         :severity="severity"
         :closable="false"
-        >{{ message }}</Message
       >
+        {{ message }}
+      </Message>
+
       <form
         class="form-grid one"
         @submit.prevent="submit"
@@ -27,16 +30,19 @@
           type="submit"
           :label="t('auth.reset')"
           :loading="loading"
+          :disabled="!resetToken"
         />
       </form>
+
       <RouterLink to="/auth/login">
         {{ t('auth.login') }}
       </RouterLink>
     </section>
   </main>
 </template>
+
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Password from 'primevue/password'
@@ -51,16 +57,25 @@ const password = ref('')
 const loading = ref(false)
 const message = ref('')
 const severity = ref('success')
+const resetToken = computed(() => String(route.query.token || ''))
 
 async function submit() {
-  loading.value = true
-  try {
-    await auth.resetPassword(String(route.query.token || ''), password.value)
-    severity.value = 'success'
-    message.value = 'Contraseña actualizada. Ya puedes iniciar sesión.'
-  } catch (error) {
+  if (!resetToken.value) {
     severity.value = 'error'
-    message.value = error.message
+    message.value = t('auth.invalidResetToken')
+    return
+  }
+
+  loading.value = true
+  message.value = ''
+
+  try {
+    await auth.resetPassword(resetToken.value, password.value)
+    severity.value = 'success'
+    message.value = t('auth.passwordUpdated')
+  } catch {
+    severity.value = 'error'
+    message.value = t('auth.invalidResetToken')
   } finally {
     loading.value = false
   }

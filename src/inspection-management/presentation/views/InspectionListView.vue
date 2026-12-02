@@ -62,13 +62,13 @@ import InspectionTable from '../components/InspectionTable.vue'
 import InspectionForm from '../components/InspectionForm.vue'
 import { useInspectionManagementStore } from '../../application/inspection-management.store.js'
 import { useFleetManagementStore } from '@/fleet-management/application/fleet-management.store.js'
-import { useUserAccessStore } from '@/user-access/application/user-access.store.js'
+import { useAdministrationStore } from '@/administration/application/administration.store.js'
 
 const { t } = useI18n({ useScope: 'global' })
 const router = useRouter()
 const store = useInspectionManagementStore()
 const fleet = useFleetManagementStore()
-const users = useUserAccessStore()
+const administration = useAdministrationStore()
 
 const dialog = ref(false)
 
@@ -80,11 +80,11 @@ const statusOptions = computed(() => [
 ])
 
 onMounted(async () => {
-  await users.fetchUsers()
   await Promise.all([
     store.fetchInspections(),
     store.fetchReference(),
-    fleet.fetchVehicles(users.user?.fleetId)
+    fleet.fetchVehicles(),
+    administration.fetchDrivers()
   ])
 })
 
@@ -95,15 +95,24 @@ const vehicleOptions = computed(() =>
   }))
 )
 
-const driverRoleId = computed(() => (users.roles || []).find((r) => r.name === 'driver')?.id)
+// const driverRoleId = computed(() => (users.roles || []).find((r) => r.name === 'driver')?.id)
+//
+// const driverOptions = computed(() => {
+//   const rid = driverRoleId.value
+//   if (rid == null) return []
+//   return users.users
+//     .filter((u) => u.roleId === rid)
+//     .map((u) => ({ ...u, display: `${u.firstName} ${u.lastName}` }))
+// })
 
-const driverOptions = computed(() => {
-  const rid = driverRoleId.value
-  if (rid == null) return []
-  return users.users
-    .filter((u) => u.roleId === rid)
-    .map((u) => ({ ...u, display: `${u.firstName} ${u.lastName}` }))
-})
+const driverOptions = computed(() =>
+  administration.drivers
+    .filter((driver) => driver.active)
+    .map((driver) => ({
+      ...driver,
+      display: `${driver.firstName} ${driver.lastName}`
+    }))
+)
 
 const rows = computed(() => {
   const filtered =

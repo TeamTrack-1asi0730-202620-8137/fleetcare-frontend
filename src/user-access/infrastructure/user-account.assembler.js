@@ -1,9 +1,11 @@
 import { UserAccount } from '../domain/model/user-account.entity.js'
+
 export class UserAccountAssembler {
-  static toEntity(r) {
-    return new UserAccount(r)
+  static toEntity(resource) {
+    return new UserAccount(resource)
   }
-  static toEntities(res) {
-    return res.data.map((r) => this.toEntity(r))
+
+  static toEntities(response) {
+    return (response?.data ?? []).map((resource) => this.toEntity(resource))
   }
 }

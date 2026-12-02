@@ -17,7 +17,7 @@ const { t } = useI18n({ useScope: 'global' }),
   auth = useUserAccessStore(),
   loading = ref(false),
   error = ref(false),
-  form = reactive({ email: 'carlos@fleetcare.local', password: 'FleetCare123!' })
+  form = reactive({ email: '', password: '' })
 
 async function submit() {
   loading.value = true
@@ -25,13 +25,8 @@ async function submit() {
   try {
     await auth.login(form.email.trim(), form.password)
 
-    // await router.push(
-    //  typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
-    // )
-
-    await router.replace({
-      name: 'dashboard'
-    })
+    const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : '/dashboard'
+    await router.replace(redirect)
   } catch (e) {
     console.error('FleetCare login error:', e)
     error.value = true
@@ -97,9 +92,6 @@ async function submit() {
           :loading="loading"
         />
       </form>
-      <div class="demo-box">
-        <strong>Demo</strong><span>carlos@fleetcare.local</span><span>FleetCare123!</span>
-      </div>
       <div class="auth-footer">
         <div>
           <RouterLink to="/auth/register">

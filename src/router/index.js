@@ -24,7 +24,6 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
 
   routes: [
-
     {
       path: '/auth',
       component: AuthShell,
@@ -51,6 +50,24 @@ const router = createRouter({
       ]
     },
 
+    // Compatibilidad con rutas antiguas
+    {
+      path: '/login',
+      redirect: '/auth/login'
+    },
+    {
+      path: '/register',
+      redirect: '/auth/register'
+    },
+    {
+      path: '/recover',
+      redirect: '/auth/recover'
+    },
+    {
+      path: '/reset',
+      redirect: '/auth/reset'
+    },
+
     {
       path: '/:pathMatch(.*)*',
       component: PageNotFoundView
@@ -58,14 +75,24 @@ const router = createRouter({
   ]
 })
 
-router.beforeEach((to) => {
-
+router.beforeEach(async (to) => {
   if (skipAuthInDev) {
     return true
   }
 
   const auth = useUserAccessStore(pinia)
 
+  // Si existe token pero todavía no se restauró la sesión,
+  // intenta recuperar al usuario mediante /authentication/me.
+  if (!auth.isAuthenticated && auth.hasToken) {
+    try {
+      await auth.restoreSession()
+    } catch (error) {
+      console.error('FleetCare session restore error:', error)
+    }
+  }
+
+  // Rutas públicas
   if (to.meta.public) {
     if (auth.isAuthenticated && to.name === 'login') {
       return '/dashboard'
@@ -74,6 +101,7 @@ router.beforeEach((to) => {
     return true
   }
 
+  // Rutas protegidas
   if (!auth.isAuthenticated) {
     return {
       path: '/auth/login',
@@ -83,6 +111,7 @@ router.beforeEach((to) => {
     }
   }
 
+  // Validación de roles
   if (to.meta.roles && !to.meta.roles.includes(auth.roleName)) {
     return '/dashboard'
   }
