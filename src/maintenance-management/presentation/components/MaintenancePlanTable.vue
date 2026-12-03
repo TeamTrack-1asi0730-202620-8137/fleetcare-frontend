@@ -53,6 +53,14 @@
             rounded
             :aria-label="t('common.edit')"
             @click="$emit('edit', data)"
+          /><Button
+            v-tooltip.top="t('maintenance.deletePlan')"
+            icon="pi pi-trash"
+            severity="danger"
+            text
+            rounded
+            :aria-label="t('maintenance.deletePlan')"
+            @click="$emit('delete', data)"
           /></div></template></Column
   ></DataTable>
 </template>
@@ -64,7 +72,7 @@ import vTooltip from 'primevue/tooltip'
 import StatusTag from '@/shared/presentation/components/StatusTag.vue'
 import { useI18n } from 'vue-i18n'
 defineProps({ rows: Array, loading: Boolean, emptyMessage: String })
-defineEmits(['edit', 'complete'])
+defineEmits(['edit', 'complete', 'delete'])
 const { t } = useI18n({ useScope: 'global' })
 const km = (v) => `${Number(v).toLocaleString()} km`
 </script>
