@@ -193,8 +193,23 @@
       "invalidMileage": "El kilometraje registrado no es válido.",
       "invalidPart": "Revisa los repuestos: nombre, cantidad (mayor a 0) y costo unitario son obligatorios.",
       "invalidCost": "El costo ingresado no es válido: debe ser mayor a 0.",
-      "costBelowParts": "El costo ingresado no es válido: no puede ser menor al costo de los repuestos."
-    }
+      "costBelowParts": "El costo ingresado no es válido: no puede ser menor al costo de los repuestos.",
+      "vehicleNotFound": "El vehículo seleccionado no existe.",
+      "invalidStatus": "El estado del mantenimiento no es válido.",
+      "tooLong": "Uno de los textos supera la longitud máxima permitida.",
+      "planVehicleMismatch": "El mantenimiento programado pertenece a otro vehículo.",
+      "planAlreadyCompleted": "El mantenimiento programado ya fue registrado como realizado.",
+      "planNotFound": "El mantenimiento programado no fue encontrado.",
+      "partNotFound": "El repuesto no fue encontrado.",
+      "notFound": "El mantenimiento solicitado no fue encontrado.",
+      "unexpected": "No se pudo completar la operación. Intenta nuevamente."
+    },
+    "delete": "Eliminar",
+    "deletePlan": "Eliminar mantenimiento programado",
+    "deletePlanConfirm": "¿Eliminar el mantenimiento programado \"{type}\"? Esta acción no se puede deshacer.",
+    "editRecord": "Editar trabajos y costo",
+    "deleteRecord": "Eliminar mantenimiento registrado",
+    "deleteRecordConfirm": "¿Eliminar este mantenimiento y sus repuestos? Si atendía un mantenimiento programado, este volverá a quedar pendiente."
   },
   "operations": {
     "title": "Operaciones",

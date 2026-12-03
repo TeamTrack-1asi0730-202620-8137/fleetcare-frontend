@@ -193,8 +193,23 @@
       "invalidMileage": "The registered mileage is not valid.",
       "invalidPart": "Check the parts: name, quantity (greater than 0) and unit cost are required.",
       "invalidCost": "The cost is not valid: it must be greater than 0.",
-      "costBelowParts": "The cost is not valid: it cannot be lower than the parts cost."
-    }
+      "costBelowParts": "The cost is not valid: it cannot be lower than the parts cost.",
+      "vehicleNotFound": "The selected vehicle does not exist.",
+      "invalidStatus": "The maintenance status is not valid.",
+      "tooLong": "One of the texts exceeds the maximum length.",
+      "planVehicleMismatch": "The scheduled maintenance belongs to another vehicle.",
+      "planAlreadyCompleted": "The scheduled maintenance was already registered as performed.",
+      "planNotFound": "The scheduled maintenance was not found.",
+      "partNotFound": "The part was not found.",
+      "notFound": "The requested maintenance was not found.",
+      "unexpected": "The operation could not be completed. Please try again."
+    },
+    "delete": "Delete",
+    "deletePlan": "Delete scheduled maintenance",
+    "deletePlanConfirm": "Delete the scheduled maintenance \"{type}\"? This action cannot be undone.",
+    "editRecord": "Edit works and cost",
+    "deleteRecord": "Delete performed maintenance",
+    "deleteRecordConfirm": "Delete this maintenance and its parts? If it attended a scheduled maintenance, that one becomes pending again."
   },
   "operations": {
     "title": "Operations",
