@@ -25,6 +25,9 @@ export class MaintenanceManagementApi extends BaseApi {
   patchPlan(id, r) {
     return this.#plans.patch(id, r)
   }
+  deletePlan(id) {
+    return this.#plans.delete(id)
+  }
   getRecords(p = {}) {
     return this.#records.getAll(p)
   }
@@ -34,10 +37,19 @@ export class MaintenanceManagementApi extends BaseApi {
   createRecord(r) {
     return this.#records.create(r)
   }
+  updateRecord(r) {
+    return this.#records.update(r.id, r)
+  }
+  deleteRecord(id) {
+    return this.#records.delete(id)
+  }
   getParts(p = {}) {
     return this.#parts.getAll(p)
   }
   createPart(r) {
     return this.#parts.create(r)
+  }
+  deletePart(id) {
+    return this.#parts.delete(id)
   }
 }
