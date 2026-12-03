@@ -92,5 +92,79 @@ export const useMaintenanceManagementStore = defineStore('maintenance-management
     }
     return e
   }
-  return { plans, records, loading, fetchAll, getRecord, getPlan, savePlan, addRecord }
+  async function deletePlan(id) {
+    await api.deletePlan(id)
+    plans.value = plans.value.filter((x) => String(x.id) !== String(id))
+  }
+  function replaceRecord(e) {
+    const i = records.value.findIndex((x) => String(x.id) === String(e.id))
+    if (i >= 0) records.value[i] = e
+    return e
+  }
+  async function updateRecord(record) {
+    const { id, maintenancePlanId, vehicleId, maintenanceType, performedDate, mileage } = record
+    const updated = (
+      await api.updateRecord({
+        id,
+        maintenancePlanId,
+        vehicleId,
+        maintenanceType,
+        performedDate,
+        mileage,
+        workDescription: record.workDescription,
+        totalCost: record.totalCost,
+        notes: record.notes,
+        createdAt: record.createdAt
+      })
+    ).data
+    return replaceRecord(MaintenanceRecordAssembler.toEntity(updated, record.parts))
+  }
+  async function addPart(record, part) {
+    const saved = MaintenancePartAssembler.toEntity(
+      (await api.createPart({ ...part, maintenanceRecordId: record.id })).data
+    )
+    return replaceRecord(MaintenanceRecordAssembler.toEntity(record, [...record.parts, saved]))
+  }
+  async function removePart(record, partId) {
+    await api.deletePart(partId)
+    return replaceRecord(
+      MaintenanceRecordAssembler.toEntity(
+        record,
+        record.parts.filter((p) => String(p.id) !== String(partId))
+      )
+    )
+  }
+  async function deleteRecord(record) {
+    await api.deleteRecord(record.id)
+    records.value = records.value.filter((x) => String(x.id) !== String(record.id))
+    if (record.maintenancePlanId) {
+      const remaining = records.value.some(
+        (x) => String(x.maintenancePlanId) === String(record.maintenancePlanId)
+      )
+      const i = plans.value.findIndex((x) => String(x.id) === String(record.maintenancePlanId))
+      if (!remaining) {
+        // The backend reopens the plan itself; the patch keeps the JSON Server mock consistent.
+        await api.patchPlan(record.maintenancePlanId, {
+          status: 'upcoming',
+          updatedAt: new Date().toISOString()
+        })
+        if (i >= 0) plans.value[i].status = 'upcoming'
+      }
+    }
+  }
+  return {
+    plans,
+    records,
+    loading,
+    fetchAll,
+    getRecord,
+    getPlan,
+    savePlan,
+    addRecord,
+    deletePlan,
+    updateRecord,
+    addPart,
+    removePart,
+    deleteRecord
+  }
 })
