@@ -34,6 +34,15 @@
               option-value="value"
               :allow-empty="false"
           />
+          <Select
+              v-if="view === 'history'"
+              v-model="historyVehicleId"
+              :options="vehicleOptions"
+              option-label="display"
+              option-value="id"
+              :placeholder="t('incident.selectVehicle')"
+              filter
+              />
         </div>
         <IncidentTable
             :rows="rows"
