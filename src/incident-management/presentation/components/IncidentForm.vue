@@ -60,6 +60,34 @@
         maxlength="500"
     />
     </div>
+    <div>
+      <label>{{ t('incident.latitude') }}</label
+      ><InputNumber
+        v-model="form.latitude"
+        :min="-90"
+        :max="90"
+        :max-fraction-digits="6"
+    />
+    </div>
+    <div>
+      <label>{{ t('incident.longitude') }}</label
+      ><InputNumber
+        v-model="form.longitude"
+        :min="-180"
+        :max="180"
+        :max-fraction-digits="6"
+    />
+    </div>
+    <div class="full">
+      <Button
+          type="button"
+          severity="secondary"
+          icon="pi pi-map-marker"
+          :label="t('incident.useLocation')"
+          :loading="locating"
+          @click="locate"
+      />
+    </div>
     <div
         v-if="!form.id"
         class="full"
