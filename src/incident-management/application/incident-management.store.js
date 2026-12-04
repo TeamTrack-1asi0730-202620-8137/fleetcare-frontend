@@ -9,115 +9,77 @@ const api = new IncidentManagementApi()
 
 export const useIncidentManagementStore = defineStore('incident-management', () => {
   const incidents = ref([])
+    const listed = ref([])
   const loading = ref(false)
   const evidences = ref([])
+    let listRequest = 0
 
   async function fetchIncidents() {
-    loading.value = true
-
-    try {
-      incidents.value = IncidentAssembler.toEntities(await api.getIncidents())
-    } finally {
-      loading.value = false
-    }
+   incidents.value = IncidentAssembler.toEntities(await api.getIncidents())
   }
 
-  async function getIncident(id) {
-    const incident = incidents.value.find((i) => String(i.id) === String(id))
+    async function fetchList(view, vehicleId) {
+        const request = ++listRequest
+        listed.value = []
 
-    return incident || IncidentAssembler.toEntity((await api.getIncident(id)).data)
+        if (view === 'history' && !vehicleId) {
+            loading.value = false
+            return
+        }
+
+        loading.value = true
+        try {
+            const response =
+                view === 'active'
+                    ? await api.getActiveIncidents()
+                    : view === 'history'
+                        ? await api.getIncidentHistory(vehicleId)
+                        : await api.getIncidents()
+            // Ignore the answer of a filter that is no longer selected.
+            if (request === listRequest) listed.value = IncidentAssembler.toEntities(response)
+        } finally {
+            if (request === listRequest) loading.value = false
+        }
+    }
+
+  async function getIncident(id) {
+    return IncidentAssembler.toEntity((await api.getIncident(id)).data)
   }
 
   async function saveIncident(r) {
-    const now = new Date().toISOString()
-
-    const payload = {
-      vehicleId: r.vehicleId,
-      driverId: r.driverId,
-      incidentTypeId: r.incidentTypeId,
-      sourceInspectionId: r.sourceInspectionId ?? null,
-      title: r.title,
-      description: r.description,
-      status: r.status || 'reported',
-      latitude: r.latitude ?? null,
-      longitude: r.longitude ?? null,
-      address: r.address ?? null
-    }
-
-    if (r.id) {
-      const entity = IncidentAssembler.toEntity(
-        (
-          await api.updateIncident({
-            ...payload,
-            id: r.id,
-            reportedAt: r.reportedAt,
-            resolvedAt: r.resolvedAt,
-            resolution: r.resolution,
-            createdAt: r.createdAt,
-            updatedAt: now
-          })
-        ).data
-      )
-
-      const index = incidents.value.findIndex((x) => String(x.id) === String(entity.id))
-
-      if (index >= 0) {
-        incidents.value[index] = entity
+      const resource = {
+          vehicleId: form.vehicleId ?? 0,
+          incidentTypeId: form.incidentTypeId ?? 0,
+          severity: form.severity,
+          title: form.title,
+          description: form.description,
+          latitude: form.latitude ?? null,
+          longitude: form.longitude ?? null,
+          address: form.address || null,
+          sourceInspectionId: form.sourceInspectionId ?? null
       }
+      const response = form.id
+          ? await api.updateIncident(form.id, resource)
+          : await api.createIncident(resource)
 
-      return entity
-    }
-
-    const entity = IncidentAssembler.toEntity(
-      (
-        await api.createIncident({
-          ...payload,
-          reportedAt: r.reportedAt || now,
-          createdAt: now,
-          updatedAt: now
-        })
-      ).data
-    )
-
-    incidents.value.unshift(entity)
-
-    return entity
+      return IncidentAssembler.toEntity(response.data)
   }
 
-  async function resolveIncident(id, resolution) {
-    const now = new Date().toISOString()
-
-    const entity = IncidentAssembler.toEntity(
-      (
-        await api.patchIncident(id, {
-          status: 'resolved',
-          resolution,
-          resolvedAt: now,
-          updatedAt: now
-        })
-      ).data
-    )
-
-    const index = incidents.value.findIndex((x) => String(x.id) === String(id))
-
-    if (index >= 0) {
-      incidents.value[index] = entity
+    async function changeStatus(id, status, resolution = null) {
+        return IncidentAssembler.toEntity(
+            (await api.changeIncidentStatus(id, { status, resolution })).data
+        )
     }
-
-    return entity
-  }
 
   async function fetchEvidences(incidentId) {
+      evidences.value = []
     evidences.value = IncidentEvidenceAssembler.toEntities(await api.getEvidences({ incidentId }))
   }
 
   async function addEvidence(r) {
     const entity = IncidentEvidenceAssembler.toEntity(
       (
-        await api.createEvidence({
-          ...r,
-          createdAt: new Date().toISOString()
-        })
+        await api.createEvidence(resource)
       ).data
     )
 
@@ -128,12 +90,13 @@ export const useIncidentManagementStore = defineStore('incident-management', () 
 
   return {
     incidents,
+      listed,
     loading,
     evidences,
     fetchIncidents,
     getIncident,
     saveIncident,
-    resolveIncident,
+      changeStatus,
     fetchEvidences,
     addEvidence
   }
