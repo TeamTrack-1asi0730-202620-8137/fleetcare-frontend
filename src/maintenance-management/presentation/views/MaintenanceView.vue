@@ -61,7 +61,8 @@
             :loading="store.loading"
             :empty-message="planEmptyMessage"
             @edit="openPlan"
-            @complete="openRecord" /></TabPanel
+            @complete="openRecord"
+            @delete="askDeletePlan" /></TabPanel
         ><TabPanel value="history"
           ><div class="toolbar-row">
             <Select
@@ -89,7 +90,7 @@
       modal
       :header="selectedPlan?.id ? t('maintenance.editPlan') : t('maintenance.newPlan')"
       :style="{ width: 'min(760px,96vw)' }"
-      ><MaintenancePlanForm
+      ><MaintenanceErrors :errors="serverErrors" /><MaintenancePlanForm
         :key="formKey"
         :plan="selectedPlan"
         :vehicles="vehicleOptions"
@@ -102,15 +103,36 @@
       modal
       :header="t('maintenance.newRecord')"
       :style="{ width: 'min(820px,96vw)' }"
-      ><MaintenanceRecordForm
+      ><MaintenanceErrors :errors="serverErrors" /><MaintenanceRecordForm
         :key="formKey"
         :plan="selectedPlan"
         :vehicles="vehicleOptions"
         :plans="planOptions"
         :current-mileage-by-vehicle="currentMileageByVehicle"
         @save="saveRecord"
-        @cancel="recordDialog = false"
-    /></Dialog>
+        @cancel="recordDialog = false" /></Dialog
+    ><Dialog
+      v-model:visible="deleteDialog"
+      modal
+      :header="t('maintenance.deletePlan')"
+      :style="{ width: 'min(460px,96vw)' }"
+      ><p>
+        {{ t('maintenance.deletePlanConfirm', { type: planToDelete?.maintenanceType ?? '' }) }}
+      </p>
+      <MaintenanceErrors :errors="serverErrors" />
+      <div class="form-actions confirm-actions">
+        <Button
+          severity="secondary"
+          :label="t('common.no')"
+          @click="deleteDialog = false"
+        /><Button
+          severity="danger"
+          icon="pi pi-trash"
+          :label="t('maintenance.delete')"
+          :loading="saving"
+          @click="deletePlan"
+        /></div
+    ></Dialog>
   </section>
 </template>
 <script setup>
@@ -131,6 +153,8 @@ import MaintenancePlanForm from '../components/MaintenancePlanForm.vue'
 import MaintenanceRecordForm from '../components/MaintenanceRecordForm.vue'
 import MaintenancePlanTable from '../components/MaintenancePlanTable.vue'
 import MaintenanceRecordTable from '../components/MaintenanceRecordTable.vue'
+import MaintenanceErrors from '../components/MaintenanceErrors.vue'
+import { maintenanceErrorCode } from '../../application/maintenance-error.js'
 import { useMaintenanceManagementStore } from '../../application/maintenance-management.store.js'
 import { useFleetManagementStore } from '@/fleet-management/application/fleet-management.store.js'
 import { useIncidentManagementStore } from '@/incident-management/application/incident-management.store.js'
@@ -146,6 +170,10 @@ const { t } = useI18n({ useScope: 'global' }),
   auth = useUserAccessStore(),
   planDialog = ref(false),
   recordDialog = ref(false),
+  deleteDialog = ref(false),
+  planToDelete = ref(null),
+  saving = ref(false),
+  serverErrors = ref([]),
   selectedPlan = ref(null),
   formKey = ref(0),
   tab = ref(route.query.tab === 'history' ? 'history' : 'plans'),
@@ -269,11 +297,13 @@ function showOverdue() {
   statusFilter.value = 'overdue'
 }
 function openPlan(p) {
+  serverErrors.value = []
   selectedPlan.value = p ? { ...p } : null
   formKey.value++
   planDialog.value = true
 }
 function openRecord(p) {
+  serverErrors.value = []
   selectedPlan.value = p ? { ...p } : null
   formKey.value++
   recordDialog.value = true
@@ -281,25 +311,56 @@ function openRecord(p) {
 async function savePlan(p) {
   const { id, vehicleId, relatedIncidentId, maintenanceType, scheduledDate, targetMileage } = p
   const status = p.status === 'completed' ? 'completed' : 'upcoming'
-  await store.savePlan({
-    ...(id ? { id, createdAt: p.createdAt } : {}),
-    vehicleId,
-    relatedIncidentId,
-    maintenanceType,
-    scheduledDate,
-    targetMileage,
-    status,
-    notes: p.notes
+  await withServerErrors(async () => {
+    await store.savePlan({
+      ...(id ? { id, createdAt: p.createdAt } : {}),
+      vehicleId,
+      relatedIncidentId,
+      maintenanceType,
+      scheduledDate,
+      targetMileage,
+      status,
+      notes: p.notes
+    })
+    planDialog.value = false
   })
-  planDialog.value = false
 }
 async function saveRecord(x) {
-  await store.addRecord(x.record, x.parts)
-  recordDialog.value = false
-  tab.value = 'history'
+  await withServerErrors(async () => {
+    await store.addRecord(x.record, x.parts)
+    recordDialog.value = false
+    tab.value = 'history'
+  })
+}
+function askDeletePlan(p) {
+  serverErrors.value = []
+  planToDelete.value = p
+  deleteDialog.value = true
+}
+async function deletePlan() {
+  await withServerErrors(async () => {
+    await store.deletePlan(planToDelete.value.id)
+    deleteDialog.value = false
+  })
+}
+/** Shows the backend validation error (maintenance.errors.*) inside the open dialog. */
+async function withServerErrors(action) {
+  serverErrors.value = []
+  saving.value = true
+  try {
+    await action()
+  } catch (e) {
+    serverErrors.value = [maintenanceErrorCode(e)]
+  } finally {
+    saving.value = false
+  }
 }
 </script>
 <style scoped>
+.confirm-actions {
+  display: flex;
+  gap: 0.5rem;
+}
 .overdue-banner {
   display: flex;
   align-items: center;
