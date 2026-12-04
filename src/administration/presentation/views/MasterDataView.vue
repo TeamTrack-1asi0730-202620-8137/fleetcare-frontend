@@ -5,10 +5,18 @@
         <h1>{{ t('master.title') }}</h1>
         <p>{{ t('master.subtitle') }}</p>
       </div>
-      <Button :label="currentCreateLabel" icon="pi pi-plus" @click="openCreate" />
+      <Button
+        :label="currentCreateLabel"
+        icon="pi pi-plus"
+        @click="openCreate"
+      />
     </div>
 
-    <Message v-if="store.error" severity="error" :closable="false">
+    <Message
+      v-if="store.error"
+      severity="error"
+      :closable="false"
+    >
       {{ errorMessage }}
     </Message>
 
@@ -65,31 +73,67 @@
       <div class="form-grid">
         <div class="field-block">
           <label for="driver-fleet">{{ t('master.fleetId') }} *</label>
-          <InputNumber id="driver-fleet" v-model="driverForm.fleetId" :min="1" :useGrouping="false" fluid />
+          <InputNumber
+            id="driver-fleet"
+            v-model="driverForm.fleetId"
+            :min="1"
+            :useGrouping="false"
+            fluid
+          />
         </div>
         <div class="field-block">
           <label for="driver-first-name">{{ t('auth.firstName') }} *</label>
-          <InputText id="driver-first-name" v-model.trim="driverForm.firstName" fluid />
+          <InputText
+            id="driver-first-name"
+            v-model.trim="driverForm.firstName"
+            fluid
+          />
         </div>
         <div class="field-block">
           <label for="driver-last-name">{{ t('auth.lastName') }} *</label>
-          <InputText id="driver-last-name" v-model.trim="driverForm.lastName" fluid />
+          <InputText
+            id="driver-last-name"
+            v-model.trim="driverForm.lastName"
+            fluid
+          />
         </div>
         <div class="field-block">
           <label for="driver-email">{{ t('auth.email') }} *</label>
-          <InputText id="driver-email" v-model.trim="driverForm.email" type="email" fluid />
+          <InputText
+            id="driver-email"
+            v-model.trim="driverForm.email"
+            type="email"
+            fluid
+          />
         </div>
         <div class="field-block active-field">
           <label for="driver-active">{{ t('master.active') }}</label>
-          <ToggleSwitch id="driver-active" v-model="driverForm.active" />
+          <ToggleSwitch
+            id="driver-active"
+            v-model="driverForm.active"
+          />
         </div>
       </div>
 
-      <Message v-if="formError" severity="warn" :closable="false">{{ formError }}</Message>
+      <Message
+        v-if="formError"
+        severity="warn"
+        :closable="false"
+        >{{ formError }}</Message
+      >
 
       <template #footer>
-        <Button :label="t('master.cancel')" severity="secondary" text @click="driverDialogVisible = false" />
-        <Button :label="t('master.save')" :loading="store.loading" @click="saveDriver" />
+        <Button
+          :label="t('master.cancel')"
+          severity="secondary"
+          text
+          @click="driverDialogVisible = false"
+        />
+        <Button
+          :label="t('master.save')"
+          :loading="store.loading"
+          @click="saveDriver"
+        />
       </template>
     </Dialog>
 
@@ -102,19 +146,43 @@
       <div class="form-grid">
         <div class="field-block">
           <label for="catalog-name">{{ t('master.name') }} *</label>
-          <InputText id="catalog-name" v-model.trim="catalogForm.name" fluid />
+          <InputText
+            id="catalog-name"
+            v-model.trim="catalogForm.name"
+            fluid
+          />
         </div>
         <div class="field-block">
           <label for="catalog-detail">{{ t('master.detail') }}</label>
-          <Textarea id="catalog-detail" v-model.trim="catalogForm.detail" rows="4" autoResize fluid />
+          <Textarea
+            id="catalog-detail"
+            v-model.trim="catalogForm.detail"
+            rows="4"
+            autoResize
+            fluid
+          />
         </div>
       </div>
 
-      <Message v-if="formError" severity="warn" :closable="false">{{ formError }}</Message>
+      <Message
+        v-if="formError"
+        severity="warn"
+        :closable="false"
+        >{{ formError }}</Message
+      >
 
       <template #footer>
-        <Button :label="t('master.cancel')" severity="secondary" text @click="catalogDialogVisible = false" />
-        <Button :label="t('master.save')" :loading="store.loading" @click="saveCatalog" />
+        <Button
+          :label="t('master.cancel')"
+          severity="secondary"
+          text
+          @click="catalogDialogVisible = false"
+        />
+        <Button
+          :label="t('master.save')"
+          :loading="store.loading"
+          @click="saveCatalog"
+        />
       </template>
     </Dialog>
   </section>
@@ -160,8 +228,8 @@ const currentCreateLabel = computed(() => {
   return labels[activeTab.value]
 })
 
-const errorMessage = computed(() =>
-  store.error?.response?.data?.detail || store.error?.message || t('master.loadError')
+const errorMessage = computed(
+  () => store.error?.response?.data?.detail || store.error?.message || t('master.loadError')
 )
 
 onMounted(async () => {

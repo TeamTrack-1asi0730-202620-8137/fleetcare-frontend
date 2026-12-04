@@ -1,12 +1,26 @@
 <template>
-  <DataTable :value="rows" dataKey="id" :loading="loading" responsiveLayout="scroll">
-    <Column field="name" :header="t('master.name')" />
-    <Column field="detail" :header="t('master.detail')">
+  <DataTable
+    :value="rows"
+    dataKey="id"
+    :loading="loading"
+    responsiveLayout="scroll"
+  >
+    <Column
+      field="name"
+      :header="t('master.name')"
+    />
+    <Column
+      field="detail"
+      :header="t('master.detail')"
+    >
       <template #body="{ data }">
         {{ data.detail || '-' }}
       </template>
     </Column>
-    <Column :header="t('master.actions')" style="width: 7rem">
+    <Column
+      :header="t('master.actions')"
+      style="width: 7rem"
+    >
       <template #body="{ data }">
         <Button
           icon="pi pi-pencil"

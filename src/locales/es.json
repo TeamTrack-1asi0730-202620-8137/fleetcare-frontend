@@ -128,7 +128,7 @@
     "updatedAt": "Última actualización",
     "evidenceUrl": "Ruta o URL del archivo",
     "type": "Tipo de problema",
-    "severity" : "Severidad",
+    "severity": "Severidad",
     "severities": {
       "low": "Baja",
       "medium": "Media",

@@ -1,10 +1,31 @@
 <template>
-  <DataTable :value="rows" dataKey="id" :loading="loading" responsiveLayout="scroll">
-    <Column field="firstName" :header="t('auth.firstName')" />
-    <Column field="lastName" :header="t('auth.lastName')" />
-    <Column field="email" :header="t('auth.email')" />
-    <Column field="fleetId" :header="t('master.fleetId')" style="width: 8rem" />
-    <Column :header="t('master.status')" style="width: 9rem">
+  <DataTable
+    :value="rows"
+    dataKey="id"
+    :loading="loading"
+    responsiveLayout="scroll"
+  >
+    <Column
+      field="firstName"
+      :header="t('auth.firstName')"
+    />
+    <Column
+      field="lastName"
+      :header="t('auth.lastName')"
+    />
+    <Column
+      field="email"
+      :header="t('auth.email')"
+    />
+    <Column
+      field="fleetId"
+      :header="t('master.fleetId')"
+      style="width: 8rem"
+    />
+    <Column
+      :header="t('master.status')"
+      style="width: 9rem"
+    >
       <template #body="{ data }">
         <Tag
           :value="data.active ? t('master.active') : t('master.inactive')"
@@ -12,7 +33,10 @@
         />
       </template>
     </Column>
-    <Column :header="t('master.actions')" style="width: 10rem">
+    <Column
+      :header="t('master.actions')"
+      style="width: 10rem"
+    >
       <template #body="{ data }">
         <Button
           icon="pi pi-pencil"

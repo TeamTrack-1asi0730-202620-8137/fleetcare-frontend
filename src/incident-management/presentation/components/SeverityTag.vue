@@ -9,9 +9,9 @@ const { t } = useI18n({ useScope: 'global' })
 
 <template>
   <Tag
-      v-if="severity"
-      :value="t(`incident.severities.${severity}`)"
-      :severity="SEVERITY_TAGS[severity]"
+    v-if="severity"
+    :value="t(`incident.severities.${severity}`)"
+    :severity="SEVERITY_TAGS[severity]"
   />
   <span v-else>—</span>
 </template>

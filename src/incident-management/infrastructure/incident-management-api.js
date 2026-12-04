@@ -6,7 +6,7 @@ export class IncidentManagementApi extends BaseApi {
   constructor() {
     super()
     this.#incidents = new BaseEndpoint(this, '/incidents')
-    this.#evidences= new BaseEndpoint(this, '/incidentEvidences')
+    this.#evidences = new BaseEndpoint(this, '/incidentEvidences')
   }
   getIncidents(p = {}) {
     return this.#incidents.getAll(p)

@@ -65,7 +65,9 @@ export const useAdministrationStore = defineStore('administration', () => {
         createdAt: resource.createdAt ?? now,
         updatedAt: now
       }
-      const response = payload.id ? await api.updateDriver(payload) : await api.createDriver(payload)
+      const response = payload.id
+        ? await api.updateDriver(payload)
+        : await api.createDriver(payload)
       const entity = DriverAssembler.toEntity(response.data)
       upsert(drivers.value, entity)
       return entity
