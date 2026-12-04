@@ -4,17 +4,45 @@
     :loading="loading"
     paginator
     :rows="8"
-    ><Column
+    >
+    <template #empty>{{ emptyMessage }}</template>
+    <Column
       field="id"
-      header="#" /><Column
+      header="#" 
+    />
+    <Column
       field="vehicleLabel"
-      :header="t('common.vehicle')" /><Column
-      field="title"
-      :header="t('incident.titleField')" /><Column
-      field="address"
-      :header="t('incident.address')" /><Column :header="t('common.status')"
-      ><template #body="{ data }"><StatusTag :status="data.status" /></template></Column
-    ><Column :header="t('common.actions')"
+      :header="t('common.vehicle')" 
+    />
+    <Column
+        field="typeLabel"
+        :header="t('incident.type')" 
+    />
+    <Column 
+        field="title"
+        :header="t('incident.titleField')"
+    />
+    <Column :header="t('incident.severity')">
+      <template #body="{ data }"><SeverityTag :severity="data.severity" /></template>
+    </Column>
+    <Column :header="t('common.status')">
+      <template #body="{ data }"><StatusTag :status="data.status" /></template>
+    </Column>
+    <Column :header="t('incident.reportedAt')">
+      <template #body="{ data }">{{ new Date(data.reportedAt).toLocaleString() }}</template>
+    </Column>
+    <Column
+        v-if="showResolution"
+        :header="t('incident.resolution')"
+    >
+      <template #body="{ data }">{{ data.resolution || '—' }}</template>
+    </Column>
+    <Column :header="t('common.status')">
+      <template #body="{ data }"><StatusTag :status="data.status" 
+    />
+    </template>
+    </Column>
+    <Column :header="t('common.actions')"
       ><template #body="{ data }"
         ><Button
           icon="pi pi-eye"
