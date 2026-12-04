@@ -248,7 +248,18 @@
     "liters": "Litros",
     "totalCost": "Costo total",
     "recordedAt": "Fecha de registro",
-    "fueledAt": "Fecha de abastecimiento"
+    "fueledAt": "Fecha de abastecimiento",
+    "records": "registros",
+    "analyticsTitle": "Analíticas operativas por vehículo",
+    "selectVehicle": "Selecciona un vehículo",
+    "fromDate": "Desde",
+    "toDate": "Hasta",
+    "clearFilters": "Limpiar",
+    "distanceKm": "Distancia recorrida",
+    "fuelConsumed": "Combustible consumido",
+    "fuelExpense": "Gasto en combustible",
+    "fuelEfficiency": "Rendimiento promedio",
+    "fleetComparisonTitle": "Comparativa de eficiencia de combustible en la flota"
   },
   "master": {
     "title": "Tablas maestras",

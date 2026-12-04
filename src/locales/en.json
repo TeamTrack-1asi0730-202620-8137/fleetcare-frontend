@@ -248,7 +248,18 @@
     "liters": "Liters",
     "totalCost": "Total cost",
     "recordedAt": "Recorded at",
-    "fueledAt": "Fueled at"
+    "fueledAt": "Fueled at",
+    "records": "records",
+    "analyticsTitle": "Vehicle operational analytics",
+    "selectVehicle": "Select a vehicle",
+    "fromDate": "From",
+    "toDate": "To",
+    "clearFilters": "Clear",
+    "distanceKm": "Distance traveled",
+    "fuelConsumed": "Fuel consumed",
+    "fuelExpense": "Fuel expense",
+    "fuelEfficiency": "Average efficiency",
+    "fleetComparisonTitle": "Fleet fuel efficiency comparison"
   },
   "master": {
     "title": "Master data",

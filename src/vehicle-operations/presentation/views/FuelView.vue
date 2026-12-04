@@ -9,7 +9,32 @@
       <Button
         :label="t('operations.newFuel')"
         icon="pi pi-plus"
-        @click="dialog = true"
+        @click="openDialog"
+      />
+    </div>
+
+    <div class="toolbar-row">
+      <Select
+        v-model="filterVehicleId"
+        :options="vehicleFilterOptions"
+        option-label="display"
+        option-value="id"
+        class="filter-select"
+      />
+      <DatePicker
+        v-model="fromDate"
+        :placeholder="t('operations.fromDate')"
+        show-button-bar
+      />
+      <DatePicker
+        v-model="toDate"
+        :placeholder="t('operations.toDate')"
+        show-button-bar
+      />
+      <Button
+        :label="t('common.filter')"
+        icon="pi pi-search"
+        @click="applyFilters"
       />
     </div>
 
@@ -26,20 +51,17 @@
             :header="t('common.vehicle')"
           />
 
-          <Column
-            field="liters"
-            :header="t('operations.liters')"
-          />
+          <Column :header="t('operations.liters')">
+            <template #body="{ data }"> {{ Number(data.liters).toFixed(2) }} L </template>
+          </Column>
 
-          <Column
-            field="totalCost"
-            :header="t('operations.totalCost')"
-          />
+          <Column :header="t('operations.totalCost')">
+            <template #body="{ data }"> S/ {{ Number(data.totalCost).toFixed(2) }} </template>
+          </Column>
 
-          <Column
-            field="mileage"
-            :header="t('operations.mileage')"
-          />
+          <Column :header="t('operations.mileage')">
+            <template #body="{ data }"> {{ Number(data.mileage).toLocaleString() }} km </template>
+          </Column>
 
           <Column
             field="fueledAt"
@@ -61,7 +83,7 @@
     >
       <FuelForm
         :vehicles="vehicleOptions"
-        :drivers="driverOptions"
+        :error-message="formError"
         @save="save"
         @cancel="dialog = false"
       />
@@ -72,30 +94,28 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-
 import Button from 'primevue/button'
 import Card from 'primevue/card'
 import Dialog from 'primevue/dialog'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-
+import Select from 'primevue/select'
+import DatePicker from 'primevue/datepicker'
 import FuelForm from '../components/FuelForm.vue'
-
 import { useVehicleOperationsStore } from '../../application/vehicle-operations.store.js'
 import { useFleetManagementStore } from '@/fleet-management/application/fleet-management.store.js'
-import { useAdministrationStore } from '@/administration/application/administration.store.js'
+import { useUserAccessStore } from '@/user-access/application/user-access.store.js'
 
 const { t } = useI18n({ useScope: 'global' })
-
 const store = useVehicleOperationsStore()
 const fleet = useFleetManagementStore()
-const administration = useAdministrationStore()
+const auth = useUserAccessStore()
 
 const dialog = ref(false)
-
-onMounted(async () => {
-  await Promise.all([store.fetchAll(), fleet.fetchVehicles(), administration.fetchDrivers()])
-})
+const formError = ref('')
+const filterVehicleId = ref(null)
+const fromDate = ref(null)
+const toDate = ref(null)
 
 const vehicleOptions = computed(() =>
   fleet.vehicles.map((vehicle) => ({
@@ -104,14 +124,10 @@ const vehicleOptions = computed(() =>
   }))
 )
 
-const driverOptions = computed(() =>
-  administration.drivers
-    .filter((driver) => driver.active)
-    .map((driver) => ({
-      ...driver,
-      display: `${driver.firstName} ${driver.lastName}`
-    }))
-)
+const vehicleFilterOptions = computed(() => [
+  { id: null, display: t('maintenance.allVehicles') },
+  ...vehicleOptions.value
+])
 
 const rows = computed(() =>
   store.fuelRecords.map((record) => ({
@@ -122,8 +138,30 @@ const rows = computed(() =>
   }))
 )
 
-async function save(record) {
-  await store.addFuel(record)
-  dialog.value = false
+async function applyFilters() {
+  await store.fetchFuel({
+    vehicleId: filterVehicleId.value,
+    from: fromDate.value ? fromDate.value.toISOString() : null,
+    to: toDate.value ? toDate.value.toISOString() : null
+  })
 }
+
+function openDialog() {
+  formError.value = ''
+  dialog.value = true
+}
+
+async function save(record) {
+  formError.value = ''
+  try {
+    await store.addFuel(record)
+    dialog.value = false
+  } catch (error) {
+    formError.value = error.message
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([store.fetchFuel(), fleet.fetchVehicles(auth.user?.fleetId)])
+})
 </script>
