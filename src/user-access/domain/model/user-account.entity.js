@@ -7,7 +7,8 @@ export class UserAccount {
     this.lastName = resource.lastName ?? ''
     this.fleetId = resource.fleetId ?? null
     this.role = resource.role ?? ''
-    this.roleId = resource.roleId ?? (this.role === 'fleet_manager' ? 1 : this.role === 'driver' ? 2 : null)
+    this.roleId =
+      resource.roleId ?? (this.role === 'fleet_manager' ? 1 : this.role === 'driver' ? 2 : null)
     this.isActive = resource.isActive ?? false
   }
 }

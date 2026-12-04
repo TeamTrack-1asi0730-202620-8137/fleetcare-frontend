@@ -4,6 +4,8 @@ export class Incident {
     this.vehicleId = resource.vehicleId ?? null
     this.reportedByUserId = resource.reportedByUserId ?? null
     this.sourceInspectionId = resource.sourceInspectionId ?? null
+    this.incidentTypeId = resource.incidentTypeId ?? null
+    this.severity = resource.severity ?? null
     this.title = resource.title ?? null
     this.description = resource.description ?? null
     this.status = resource.status ?? null
