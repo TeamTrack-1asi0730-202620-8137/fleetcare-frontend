@@ -46,7 +46,7 @@ export const useIncidentManagementStore = defineStore('incident-management', () 
     return IncidentAssembler.toEntity((await api.getIncident(id)).data)
   }
 
-  async function saveIncident(r) {
+  async function saveIncident(form) {
     const resource = {
       vehicleId: form.vehicleId ?? 0,
       incidentTypeId: form.incidentTypeId ?? 0,
@@ -90,6 +90,7 @@ export const useIncidentManagementStore = defineStore('incident-management', () 
     loading,
     evidences,
     fetchIncidents,
+    fetchList,
     getIncident,
     saveIncident,
     changeStatus,
