@@ -23,8 +23,12 @@ export class IncidentManagementApi extends BaseApi {
   createIncident(r) {
     return this.#incidents.create(r)
   }
-  updateIncident(r) {
-    return this.#incidents.update(r.id, r)
+  // updateIncident(r) {
+  //   return this.#incidents.update(r.id, r)
+  // }
+
+  updateIncident(id, resource) {
+    return this.#incidents.update(id, resource)
   }
   changeIncidentStatus(id, resource) {
     return this.http.patch(`/incidents/${id}/status`, resource)

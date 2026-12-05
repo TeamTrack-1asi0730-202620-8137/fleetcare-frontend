@@ -5,7 +5,6 @@ export class DashboardOverviewApi extends BaseApi {
     super()
     this.vehicles = new BaseEndpoint(this, '/vehicles')
     this.inspections = new BaseEndpoint(this, '/inspections')
-    this.incidents = new BaseEndpoint(this, '/incidents')
     this.plans = new BaseEndpoint(this, '/maintenancePlans')
   }
   getVehicles(p = {}) {
@@ -13,9 +12,6 @@ export class DashboardOverviewApi extends BaseApi {
   }
   getInspections(p = {}) {
     return this.inspections.getAll(p)
-  }
-  getIncidents(p = {}) {
-    return this.incidents.getAll(p)
   }
   getPlans(p = {}) {
     return this.plans.getAll(p)

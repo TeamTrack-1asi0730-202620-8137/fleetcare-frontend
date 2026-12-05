@@ -74,7 +74,12 @@
     "vehicles": "Vehículos",
     "openIncidents": "Incidencias activas",
     "upcomingMaintenance": "Mantenimientos próximos",
-    "todayInspections": "Inspecciones recientes"
+    "todayInspections": "Inspecciones recientes",
+    "incidentMap": {
+      "title": "Mapa de incidencias activas",
+      "noCoordinates": "Las incidencias activas no tienen coordenadas válidas.",
+      "loadFailed": "No se pudieron cargar las incidencias activas."
+    }
   },
   "fleet": {
     "title": "Gestión de flota",

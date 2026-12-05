@@ -73,10 +73,12 @@ export const useIncidentManagementStore = defineStore('incident-management', () 
 
   async function fetchEvidences(incidentId) {
     evidences.value = []
-    evidences.value = IncidentEvidenceAssembler.toEntities(await api.getEvidences({ incidentId }))
+    //evidences.value = IncidentEvidenceAssembler.toEntities(await api.getEvidences({ incidentId }))
+    evidences.value = IncidentEvidenceAssembler.toEntities(await api.getEvidences(incidentId))
   }
 
-  async function addEvidence(r) {
+  //async function addEvidence(r) {
+  async function addEvidence(resource) {
     const entity = IncidentEvidenceAssembler.toEntity((await api.createEvidence(resource)).data)
 
     evidences.value.push(entity)
