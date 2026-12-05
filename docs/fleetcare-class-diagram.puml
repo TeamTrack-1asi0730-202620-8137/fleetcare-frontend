@@ -1,0 +1,146 @@
+@startuml
+skinparam monochrome true
+hide circle
+hide empty members
+
+title FleetCare - Diagrama de clases
+
+package "FleetManagement" {
+  class "FleetAggregate" as FleetAggregate <<Aggregate Root>> {
+    +Id: int
+    +Name: string
+  }
+
+  class "Vehicle" as Vehicle <<Aggregate Root>> {
+    +Id: int
+    +PlateNumber: string
+    +Brand: string
+    +Model: string
+    +Status: string
+  }
+
+  Vehicle "0..*" --> "1" FleetAggregate : FleetId
+}
+
+package "InspectionManagement" {
+  class "Checklist" as Checklist <<Aggregate Root>> {
+    +Id: int
+    +Name: string
+    +IsActive: bool
+  }
+
+  class "ChecklistItem" as ChecklistItem <<Aggregate Root>> {
+    +Id: int
+    +Description: string
+    +SortOrder: int
+    +IsRequired: bool
+  }
+
+  class "Inspection" as Inspection <<Aggregate Root>> {
+    +Id: int
+    +DriverId: int
+    +InspectionDate: DateTimeOffset
+    +Status: string
+    +CompletedAt: DateTimeOffset?
+  }
+
+  class "InspectionResult" as InspectionResult <<Aggregate Root>> {
+    +Id: int
+    +Result: string
+    +Observation: string?
+  }
+
+  class "InspectionEvidence" as InspectionEvidence <<Aggregate Root>> {
+    +Id: int
+    +FileUrl: string
+  }
+
+  ChecklistItem "0..*" --> "1" Checklist : ChecklistId
+  Inspection "0..*" --> "1" Checklist : ChecklistId
+  InspectionResult "0..*" --> "1" Inspection : InspectionId
+  InspectionResult "0..*" --> "1" ChecklistItem : ChecklistItemId
+  InspectionEvidence "0..*" --> "1" Inspection : InspectionId
+}
+
+package "IncidentManagement" {
+  class "Incident" as Incident <<Aggregate Root>> {
+    +Id: int
+    +Title: string
+    +Severity: string
+    +Status: string
+    +ReportedAt: DateTimeOffset
+    +Resolution: string?
+  }
+
+  class "IncidentEvidence" as IncidentEvidence <<Aggregate Root>> {
+    +Id: int
+    +FileUrl: string
+  }
+
+  IncidentEvidence "0..*" --> "1" Incident : IncidentId
+}
+
+package "MaintenanceManagement" {
+  class "MaintenancePlan" as MaintenancePlan <<Aggregate Root>> {
+    +Id: int
+    +MaintenanceType: string
+    +ScheduledDate: DateOnly?
+    +TargetMileage: decimal?
+    +Status: string
+    +MarkAsCompleted(): void
+  }
+
+  class "MaintenanceRecord" as MaintenanceRecord <<Aggregate Root>> {
+    +Id: int
+    +PerformedDate: DateOnly
+    +Mileage: decimal
+    +WorkDescription: string
+    +TotalCost: decimal
+  }
+
+  class "MaintenancePart" as MaintenancePart <<Aggregate Root>> {
+    +Id: int
+    +Name: string
+    +Quantity: int
+    +UnitCost: decimal
+    +Subtotal: decimal {readonly}
+  }
+
+  MaintenanceRecord "0..*" --> "0..1" MaintenancePlan : MaintenancePlanId
+  MaintenancePart "0..*" --> "1" MaintenanceRecord : MaintenanceRecordId
+}
+
+package "VehicleOperations" {
+  class "MileageRecord" as MileageRecord <<Aggregate Root>> {
+    +Id: int
+    +Mileage: decimal
+    +RecordedAt: DateTimeOffset
+  }
+
+  class "FuelRecord" as FuelRecord <<Aggregate Root>> {
+    +Id: int
+    +Mileage: decimal
+    +Liters: decimal
+    +TotalCost: decimal
+    +FueledAt: DateTimeOffset
+  }
+}
+
+package "Administration" {
+  class "IncidentType" as IncidentType <<Aggregate Root>> {
+    +Id: int
+    +Name: string
+  }
+}
+
+Inspection "0..*" --> "1" Vehicle : VehicleId
+Incident "0..*" --> "1" Vehicle : VehicleId
+Incident "0..*" --> "0..1" Inspection : SourceInspectionId
+Incident "0..*" --> "0..1" IncidentType : IncidentTypeId
+MaintenancePlan "0..*" --> "1" Vehicle : VehicleId
+MaintenancePlan "0..*" --> "0..1" Incident : RelatedIncidentId
+MaintenanceRecord "0..*" --> "1" Vehicle : VehicleId
+MileageRecord "0..*" --> "1" Vehicle : VehicleId
+FuelRecord "0..*" --> "1" Vehicle : VehicleId
+
+@enduml
